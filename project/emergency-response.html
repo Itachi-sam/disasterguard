@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DisasterGuard | Emergency Response System</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF5500;
+    --orange-light: #FF7733;
+    --orange-dim: rgba(255,85,0,0.15);
+    --black: #0A0A0A;
+    --dark: #111111;
+    --dark2: #1A1A1A;
+    --white: #F5F5F0;
+    --gray: #888888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ─── LANGUAGE TOGGLE ─── */
+  .lang-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 40px;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,85,0,0.2);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 3px;
+    color: var(--white);
+  }
+  .logo span { color: var(--orange); }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--orange); }
+
+  .lang-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--dark2);
+    border: 1px solid rgba(255,85,0,0.3);
+    border-radius: 30px;
+    padding: 4px;
+  }
+  .lang-btn {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 6px 14px;
+    border: none;
+    border-radius: 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: transparent;
+    color: var(--gray);
+  }
+  .lang-btn.active {
+    background: var(--orange);
+    color: var(--white);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 120px 40px 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 80% 50%, rgba(255,85,0,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 30% 40% at 20% 80%, rgba(255,85,0,0.06) 0%, transparent 60%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,85,0,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,85,0,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--orange-dim);
+    border: 1px solid rgba(255,85,0,0.4);
+    border-radius: 4px;
+    padding: 6px 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .pulse-dot {
+    width: 8px; height: 8px;
+    background: var(--orange);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 9vw, 8rem);
+    line-height: 0.92;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--orange);
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--gray);
+    max-width: 500px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-ctas {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--orange);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 16px 32px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { background: var(--orange-light); transform: translateY(-2px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 15px 32px;
+    border: 1px solid rgba(255,255,255,0.2);
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--orange); color: var(--orange); transform: translateY(-2px); }
+
+  .hero-stats {
+    position: absolute;
+    right: 40px;
+    bottom: 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .stat {
+    text-align: right;
+    border-right: 2px solid var(--orange);
+    padding-right: 20px;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.4rem;
+    color: var(--orange);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTION BASE ─── */
+  section { padding: 100px 40px; }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::before {
+    content: '';
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--orange);
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+  }
+
+  /* ─── TIMELINE ─── */
+  .timeline-section {
+    background: var(--dark);
+    border-top: 1px solid rgba(255,85,0,0.15);
+    border-bottom: 1px solid rgba(255,85,0,0.15);
+  }
+
+  .timeline-header { max-width: 600px; margin-bottom: 60px; }
+  .timeline-header p { color: var(--gray); font-size: 1rem; line-height: 1.7; }
+
+  .timeline {
+    position: relative;
+    max-width: 900px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 90px;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--orange), transparent);
+  }
+
+  .timeline-item {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 48px;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .timeline-item.visible { opacity: 1; transform: translateX(0); }
+
+  .timeline-date {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--orange);
+    width: 80px;
+    flex-shrink: 0;
+    text-align: right;
+    padding-top: 4px;
+  }
+
+  .timeline-dot {
+    width: 12px; height: 12px;
+    background: var(--orange);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+    position: relative;
+    left: 1px;
+    box-shadow: 0 0 12px var(--orange);
+  }
+
+  .timeline-body {
+    flex: 1;
+    background: var(--dark2);
+    border: 1px solid rgba(255,85,0,0.1);
+    padding: 20px 24px;
+    border-radius: 2px;
+  }
+  .timeline-body h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--white);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .timeline-body p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--gray);
+  }
+
+  /* ─── FEATURES ─── */
+  .features-section { background: var(--black); }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2px;
+    margin-top: 60px;
+    border: 1px solid rgba(255,85,0,0.1);
+  }
+
+  .feature-card {
+    background: var(--dark);
+    padding: 36px 32px;
+    border: 1px solid transparent;
+    transition: background 0.3s, border-color 0.3s;
+    cursor: default;
+  }
+  .feature-card:hover {
+    background: var(--dark2);
+    border-color: rgba(255,85,0,0.3);
+  }
+
+  .feature-icon {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .feature-card h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+  .feature-card p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--gray);
+  }
+
+  /* ─── TEAM / ROLES ─── */
+  .roles-section {
+    background: var(--dark);
+    border-top: 1px solid rgba(255,85,0,0.15);
+  }
+
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .role-card {
+    border: 1px solid rgba(255,85,0,0.2);
+    padding: 32px 24px;
+    background: var(--black);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+  }
+  .role-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--orange);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .role-card:hover { transform: translateY(-4px); }
+  .role-card:hover::before { transform: scaleX(1); }
+
+  .role-icon {
+    font-size: 2.4rem;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .role-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    color: var(--orange);
+    margin-bottom: 10px;
+  }
+  .role-card p {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--gray);
+  }
+
+  /* ─── TECH STACK ─── */
+  .tech-section { background: var(--black); }
+
+  .tech-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 48px;
+  }
+  .tech-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 10px 20px;
+    border: 1px solid rgba(255,85,0,0.3);
+    color: var(--orange-light);
+    background: var(--orange-dim);
+    border-radius: 2px;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .tech-tag:hover {
+    background: rgba(255,85,0,0.25);
+    border-color: var(--orange);
+  }
+
+  /* ─── CTA BANNER ─── */
+  .cta-section {
+    background: var(--orange);
+    padding: 80px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: 'SOS';
+    position: absolute;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20vw;
+    color: rgba(255,255,255,0.05);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    letter-spacing: 10px;
+  }
+  .cta-section h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    color: var(--white);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .cta-section p {
+    color: rgba(255,255,255,0.75);
+    font-size: 1rem;
+    margin-bottom: 36px;
+    position: relative;
+  }
+  .btn-white {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--white);
+    color: var(--orange);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 16px 36px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--dark);
+    border-top: 1px solid rgba(255,85,0,0.15);
+    padding: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  footer .logo { font-size: 1.2rem; }
+  footer p {
+    font-size: 0.78rem;
+    color: var(--gray);
+    letter-spacing: 1px;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--orange); }
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="lang-bar">
+  <div class="logo">DISASTER<span>GUARD</span></div>
+  <ul class="nav-links">
+    <li><a href="#timeline" data-en="Timeline" data-ru="Хронология">Timeline</a></li>
+    <li><a href="#features" data-en="Features" data-ru="Функции">Features</a></li>
+    <li><a href="#roles" data-en="Roles" data-ru="Роли">Roles</a></li>
+    <li><a href="#tech" data-en="Tech Stack" data-ru="Технологии">Tech Stack</a></li>
+  </ul>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" onclick="setLang('ru')">РУ</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="pulse-dot"></span>
+      <span data-en="System Active — Real-Time Monitoring" data-ru="Система активна — мониторинг в реальном времени">System Active — Real-Time Monitoring</span>
+    </div>
+    <h1>
+      <span data-en="RAPID<br><em>EMERGENCY</em><br>RESPONSE" data-ru="БЫСТРОЕ<br><em>АВАРИЙНОЕ</em><br>РЕАГИРОВАНИЕ">RAPID<br><em>EMERGENCY</em><br>RESPONSE</span>
+    </h1>
+    <p data-en="A cross-platform disaster management system connecting civilians, first responders, and coordinators in real time — powered by Firebase, React Native, and smart resource allocation." data-ru="Кроссплатформенная система управления чрезвычайными ситуациями, объединяющая гражданских лиц, спасателей и координаторов в режиме реального времени — на основе Firebase, React Native и интеллектуального распределения ресурсов.">A cross-platform disaster management system connecting civilians, first responders, and coordinators in real time — powered by Firebase, React Native, and smart resource allocation.</p>
+    <div class="hero-ctas">
+      <a href="#timeline" class="btn-primary" data-en="▶ View Timeline" data-ru="▶ Хронология">▶ View Timeline</a>
+      <a href="#features" class="btn-secondary" data-en="Explore Features" data-ru="Возможности">Explore Features</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label" data-en="User Roles" data-ru="Роли">User Roles</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">1–5</div>
+      <div class="stat-label" data-en="Severity Scale" data-ru="Шкала угрозы">Severity Scale</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label" data-en="Real-Time Alerts" data-ru="Оповещения">Real-Time Alerts</div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline-section" id="timeline">
+  <div class="timeline-header">
+    <div class="section-label" data-en="Development Diary" data-ru="Дневник разработки">Development Diary</div>
+    <h2 class="section-title" data-en="PROJECT TIMELINE" data-ru="ХРОНОЛОГИЯ ПРОЕКТА">PROJECT TIMELINE</h2>
+    <p data-en="From research and design to deployment — every phase of building DisasterGuard." data-ru="От исследований и проектирования до развёртывания — каждый этап создания DisasterGuard.">From research and design to deployment — every phase of building DisasterGuard.</p>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-date">17–20<br>FEB</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-body">
+        <h3 data-en="Literature Review & Requirements" data-ru="Обзор литературы и требования">Literature Review & Requirements</h3>
+        <p data-en="Investigated existing tools (FEMA, Sahana Eden, Disaster Alert). Defined functional requirements. Selected React Native, Node.js + Express, and Firebase as the core stack." data-ru="Изучены существующие инструменты (FEMA, Sahana Eden, Disaster Alert). Определены функциональные требования. Выбраны React Native, Node.js + Express и Firebase.">Investigated existing tools (FEMA, Sahana Eden, Disaster Alert). Defined functional requirements. Selected React Native, Node.js + Express, and Firebase as the core stack.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">21 FEB–<br>2 MAR</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-body">
+        <h3 data-en="System Design & Database Modeling" data-ru="Проектирование системы и базы данных">System Design & Database Modeling</h3>
+        <p data-en="Created ERDs for user profiles, incident reports, resources, and chat. Wireframes designed for all key screens including dashboard, incident form, and alert pages." data-ru="Созданы ERD для профилей пользователей, отчётов об инцидентах, ресурсов и чата. Разработаны прототипы всех ключевых экранов.">Created ERDs for user profiles, incident reports, resources, and chat. Wireframes designed for all key screens including dashboard, incident form, and alert pages.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">23–28<br>FEB</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-body">
+        <h3 data-en="Mobile Frontend Phase 1" data-ru="Мобильный фронтенд: этап 1">Mobile Frontend Phase 1</h3>
+        <p data-en="Built React Native screens for Registration & Login via Firebase Auth. Developed civilian dashboard (incident feed, SOS, hazard map) and responder dashboard (active incidents, resources)." data-ru="Созданы экраны регистрации и входа через Firebase Auth. Разработаны панели управления для граждан и спасателей.">Built React Native screens for Registration & Login via Firebase Auth. Developed civilian dashboard (incident feed, SOS, hazard map) and responder dashboard (active incidents, resources).</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">4–10<br>MAR</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-body">
+        <h3 data-en="Mobile Frontend Phase 2" data-ru="Мобильный фронтенд: этап 2">Mobile Frontend Phase 2</h3>
+        <p data-en="Incident reporting with GPS geotagging and camera. Emergency broadcast alerts system. Resource request/response flows. FCM push notifications with SMS fallback." data-ru="Репортинг инцидентов с GPS и камерой. Система экстренного вещания. Потоки запроса ресурсов. FCM-уведомления с SMS-резервом.">Incident reporting with GPS geotagging and camera. Emergency broadcast alerts system. Resource request/response flows. FCM push notifications with SMS fallback.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">11–19<br>MAR</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-body">
+        <h3 data-en="Real-Time Chat & Coordination" data-ru="Чат и координация в реальном времени">Real-Time Chat & Coordination</h3>
+        <p data-en="Firebase Realtime Database for bidirectional messaging. Chat features include timestamps, sender IDs, read receipts, and coordination channels. Load tested under simulated disaster conditions." data-ru="Firebase Realtime Database для двусторонней коммуникации. Временны́е метки, идентификация отправителя, статус прочтения. Нагрузочное тестирование в условиях симуляции катастрофы.">Firebase Realtime Database for bidirectional messaging. Chat features include timestamps, sender IDs, read receipts, and coordination channels. Load tested under simulated disaster conditions.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">20–27<br>MAR</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-body">
+        <h3 data-en="Smart Map & Resource Allocation" data-ru="Умная карта и распределение ресурсов">Smart Map & Resource Allocation</h3>
+        <p data-en="Mapbox API integration for hazard mapping. Client-side algorithm allocates resources by severity (1–5), responder distance, and availability. Recommends nearest responder by skill type." data-ru="Интеграция Mapbox API для картографирования опасностей. Клиентский алгоритм распределяет ресурсы по степени угрозы (1–5), расстоянию и доступности спасателей.">Mapbox API integration for hazard mapping. Client-side algorithm allocates resources by severity (1–5), responder distance, and availability. Recommends nearest responder by skill type.</p>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-date">30 MAR–<br>10 APR</div>
+      <div class="timeline-dot"></div>
+      <div class="timeline-body">
+        <h3 data-en="Integration, Testing & Documentation" data-ru="Интеграция, тестирование и документация">Integration, Testing & Documentation</h3>
+        <p data-en="End-to-end testing, Firebase performance optimization, and full project documentation including technical spec, user guide, and thesis outline." data-ru="Сквозное тестирование, оптимизация Firebase, полная документация: техническое задание, руководство пользователя, план диссертации.">End-to-end testing, Firebase performance optimization, and full project documentation including technical spec, user guide, and thesis outline.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-label" data-en="Core Capabilities" data-ru="Основные функции">Core Capabilities</div>
+  <h2 class="section-title" data-en="SYSTEM FEATURES" data-ru="ВОЗМОЖНОСТИ СИСТЕМЫ">SYSTEM FEATURES</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">🚨</span>
+      <h3 data-en="SOS & Incident Reporting" data-ru="SOS и репортинг инцидентов">SOS & Incident Reporting</h3>
+      <p data-en="One-tap SOS button with GPS location, camera, and severity tagging. Civilians report incidents instantly with full context." data-ru="Кнопка SOS с геолокацией, камерой и уровнем угрозы. Мгновенная подача отчёта об инциденте.">One-tap SOS button with GPS location, camera, and severity tagging. Civilians report incidents instantly with full context.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📡</span>
+      <h3 data-en="Real-Time Alerts" data-ru="Оповещения в реальном времени">Real-Time Alerts</h3>
+      <p data-en="Emergency broadcast system with FCM push notifications and SMS fallback for low-connectivity zones." data-ru="Система экстренного вещания с push-уведомлениями FCM и SMS-резервом для зон с плохим соединением.">Emergency broadcast system with FCM push notifications and SMS fallback for low-connectivity zones.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🗺️</span>
+      <h3 data-en="Hazard Mapping" data-ru="Картографирование угроз">Hazard Mapping</h3>
+      <p data-en="Mapbox-powered live map showing incident locations, responder positions, and resource distribution across affected areas." data-ru="Интерактивная карта Mapbox с инцидентами, позициями спасателей и ресурсами в пострадавших районах.">Mapbox-powered live map showing incident locations, responder positions, and resource distribution across affected areas.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🤝</span>
+      <h3 data-en="Smart Resource Allocation" data-ru="Умное распределение ресурсов">Smart Resource Allocation</h3>
+      <p data-en="Algorithm matches responders to incidents based on severity, distance, and skill type (fire, medical, rescue)." data-ru="Алгоритм подбирает спасателей по уровню угрозы, расстоянию и специализации (пожаротушение, медицина, спасение).">Algorithm matches responders to incidents based on severity, distance, and skill type (fire, medical, rescue).</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💬</span>
+      <h3 data-en="Real-Time Chat" data-ru="Чат в реальном времени">Real-Time Chat</h3>
+      <p data-en="Bidirectional messaging between civilians and responders with read receipts, timestamps, and coordination channels." data-ru="Двусторонний чат с подтверждением прочтения, временными метками и каналами координации.">Bidirectional messaging between civilians and responders with read receipts, timestamps, and coordination channels.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔐</span>
+      <h3 data-en="Role-Based Auth" data-ru="Аутентификация по ролям">Role-Based Auth</h3>
+      <p data-en="Firebase Authentication with role-specific profiles for civilians, responders (fire/medical/rescue), and administrators." data-ru="Firebase Authentication с профилями для граждан, спасателей (пожарные/медики/спасатели) и администраторов.">Firebase Authentication with role-specific profiles for civilians, responders (fire/medical/rescue), and administrators.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ROLES -->
+<section class="roles-section" id="roles">
+  <div class="section-label" data-en="Who Uses DisasterGuard" data-ru="Кто использует DisasterGuard">Who Uses DisasterGuard</div>
+  <h2 class="section-title" data-en="USER ROLES" data-ru="РОЛИ ПОЛЬЗОВАТЕЛЕЙ">USER ROLES</h2>
+  <div class="roles-grid">
+    <div class="role-card">
+      <span class="role-icon">👤</span>
+      <h3 data-en="CIVILIAN" data-ru="ГРАЖДАНИН">CIVILIAN</h3>
+      <p data-en="Report incidents, send SOS alerts, view nearby hazards on the map, track response status, and communicate with responders via chat." data-ru="Сообщает об инцидентах, отправляет сигналы SOS, просматривает угрозы на карте, отслеживает реагирование и общается со спасателями.">Report incidents, send SOS alerts, view nearby hazards on the map, track response status, and communicate with responders via chat.</p>
+    </div>
+    <div class="role-card">
+      <span class="role-icon">🚒</span>
+      <h3 data-en="RESPONDER" data-ru="СПАСАТЕЛЬ">RESPONDER</h3>
+      <p data-en="View active incident feed, receive smart dispatch recommendations, manage resources, coordinate with other responders, and update incident status." data-ru="Просматривает ленту активных инцидентов, получает рекомендации по диспетчеризации, управляет ресурсами и обновляет статус инцидентов.">View active incident feed, receive smart dispatch recommendations, manage resources, coordinate with other responders, and update incident status.</p>
+    </div>
+    <div class="role-card">
+      <span class="role-icon">🖥️</span>
+      <h3 data-en="ADMIN" data-ru="АДМИНИСТРАТОР">ADMIN</h3>
+      <p data-en="Broadcast emergency alerts system-wide, oversee all incidents, manage user accounts and responder teams, and access analytics and reports." data-ru="Рассылает экстренные оповещения, отслеживает все инциденты, управляет пользователями и командами спасателей, анализирует отчёты.">Broadcast emergency alerts system-wide, oversee all incidents, manage user accounts and responder teams, and access analytics and reports.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section class="tech-section" id="tech">
+  <div class="section-label" data-en="Technology" data-ru="Технологии">Technology</div>
+  <h2 class="section-title" data-en="TECH STACK" data-ru="ТЕХНОЛОГИЧЕСКИЙ СТЕК">TECH STACK</h2>
+  <div class="tech-list">
+    <span class="tech-tag">React Native</span>
+    <span class="tech-tag">Node.js</span>
+    <span class="tech-tag">Express.js</span>
+    <span class="tech-tag">Firebase Auth</span>
+    <span class="tech-tag">Firebase Realtime DB</span>
+    <span class="tech-tag">Firebase Cloud Messaging</span>
+    <span class="tech-tag">Mapbox API</span>
+    <span class="tech-tag">GPS & Camera API</span>
+    <span class="tech-tag">FCM Push Notifications</span>
+    <span class="tech-tag">SMS Fallback</span>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 data-en="READY WHEN DISASTER STRIKES" data-ru="ГОТОВЫ КОГДА НУЖНА ПОМОЩЬ">READY WHEN DISASTER STRIKES</h2>
+  <p data-en="Built for speed. Designed for chaos. Trusted by responders." data-ru="Создано для скорости. Спроектировано для хаоса. Проверено спасателями.">Built for speed. Designed for chaos. Trusted by responders.</p>
+  <a href="#timeline" class="btn-white" data-en="⬆ Back to Top" data-ru="⬆ Наверх">⬆ Back to Top</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">DISASTER<span>GUARD</span></div>
+  <p data-en="Emergency Response Management System · Built with Firebase & React Native" data-ru="Система управления экстренным реагированием · Firebase & React Native">Emergency Response Management System · Built with Firebase & React Native</p>
+</footer>
+
+<script>
+  // ─── LANGUAGE SYSTEM ───
+  let currentLang = 'en';
+
+  function setLang(lang) {
+    currentLang = lang;
+
+    // Toggle button states
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    document.documentElement.lang = lang;
+
+    // Update all translatable elements
+    document.querySelectorAll('[data-en][data-ru]').forEach(el => {
+      const text = el.getAttribute('data-' + lang);
+      if (text) el.innerHTML = text;
+    });
+  }
+
+  // ─── TIMELINE SCROLL ANIMATION ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.timeline-item').forEach((el, i) => {
+    el.style.transitionDelay = (i * 0.08) + 's';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>

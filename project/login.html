@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DisasterGuard — Sign In</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --O:#FF4500;--O2:#FF6B35;--Odim:rgba(255,69,0,.13);--Oglow:rgba(255,69,0,.4);
+  --BK:#060608;--D1:#0D0D11;--D2:#14141A;--D3:#1C1C24;--D4:#242430;
+  --W:#F8F6F2;--G1:#aaa;--G2:#666;--G3:#333;
+  --GR:#16A34A;--RD:#DC2626;--BL:#2563EB;
+  --font-d:'Bebas Neue',sans-serif;
+  --font-b:'Outfit',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{height:100%;}
+body{background:var(--BK);color:var(--W);font-family:var(--font-b);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;}
+
+/* ── GRAIN ── */
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* ── AMBIENT BG ── */
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.amb-blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.18;}
+.amb-blob.a{width:600px;height:600px;background:var(--O);top:-200px;right:-100px;animation:drift 18s ease-in-out infinite alternate;}
+.amb-blob.b{width:400px;height:400px;background:#1a0aff;bottom:-100px;left:-80px;animation:drift 24s ease-in-out infinite alternate-reverse;}
+.amb-blob.c{width:300px;height:300px;background:var(--O2);top:40%;left:30%;animation:drift 20s ease-in-out infinite alternate;}
+@keyframes drift{from{transform:translate(0,0) scale(1);}to{transform:translate(40px,30px) scale(1.08);}}
+
+/* ── SCAN LINE ── */
+.scan{position:fixed;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,69,0,.4),transparent);animation:scan 6s linear infinite;opacity:1;pointer-events:none;z-index:1;}
+@keyframes scan{from{top:-1px;}to{top:100%;}}
+
+/* ── TOPBAR ── */
+.topbar{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px 36px;border-bottom:1px solid rgba(255,255,255,.05);}
+.logo{font-family:var(--font-d);font-size:1.35rem;letter-spacing:5px;color:var(--W);text-decoration:none;display:flex;align-items:center;gap:10px;}
+.logo em{color:var(--O);font-style:normal;}
+.logo-dot{width:8px;height:8px;background:var(--O);border-radius:50%;animation:blink 1.8s ease-in-out infinite;box-shadow:0 0 8px var(--O);}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.6);}}
+.back-link{font-family:var(--font-m);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--G2);text-decoration:none;display:flex;align-items:center;gap:8px;transition:color .2s;}
+.back-link:hover{color:var(--O);}
+.back-link svg{transition:transform .2s;}
+.back-link:hover svg{transform:translateX(-3px);}
+
+/* ── MAIN ── */
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 20px 90px;position:relative;z-index:2;}
+
+/* ── CARD ── */
+.card{width:100%;max-width:480px;background:rgba(14,14,18,.85);border:1px solid rgba(255,255,255,.07);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);padding:48px 44px 40px;position:relative;overflow:hidden;animation:cardIn .6s var(--ease) both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(32px) scale(.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--O),transparent);}
+@media(max-width:520px){.card{padding:36px 24px 32px;}}
+
+/* ── CARD HEADER ── */
+.card-logo{font-family:var(--font-d);font-size:1.1rem;letter-spacing:4px;color:var(--W);margin-bottom:28px;display:flex;align-items:center;gap:8px;}
+.card-logo em{color:var(--O);font-style:normal;}
+
+/* ── TABS ── */
+.tabs{display:flex;background:var(--D3);border-radius:6px;padding:3px;gap:3px;margin-bottom:32px;}
+.tab{flex:1;font-family:var(--font-m);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:10px;background:transparent;border:none;color:var(--G2);cursor:pointer;border-radius:4px;transition:all .25s var(--ease);}
+.tab.active{background:var(--O);color:#fff;box-shadow:0 2px 12px var(--Oglow);}
+
+/* ── FORM PANELS ── */
+.panel{display:none;}
+.panel.active{display:block;animation:panelIn .3s var(--ease) both;}
+@keyframes panelIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── FORM HEADING ── */
+.form-head{margin-bottom:28px;}
+.form-title{font-family:var(--font-d);font-size:1.9rem;letter-spacing:1.5px;color:var(--W);line-height:1;margin-bottom:6px;}
+.form-sub{font-size:.82rem;color:var(--G2);line-height:1.6;}
+
+/* ── FIELD ── */
+.field{margin-bottom:16px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+label{display:block;font-family:var(--font-m);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--G2);margin-bottom:7px;}
+.input-wrap{position:relative;}
+.input-wrap .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:.9rem;pointer-events:none;opacity:.4;}
+input[type=text],input[type=email],input[type=password],input[type=tel],select{
+  width:100%;background:var(--D3);border:1px solid rgba(255,255,255,.07);
+  color:var(--W);font-family:var(--font-b);font-size:.9rem;
+  padding:13px 14px 13px 40px;outline:none;border-radius:4px;
+  transition:border-color .2s,background .2s;-webkit-appearance:none;
+}
+input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,select:focus{
+  border-color:rgba(255,69,0,.55);background:var(--D4);
+}
+input::placeholder{color:var(--G3);}
+select option{background:var(--D2);}
+
+/* password toggle */
+.pw-wrap{position:relative;}
+.pw-wrap input{padding-right:56px;}
+.pw-eye{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--G2);cursor:pointer;font-family:var(--font-m);font-size:.55rem;letter-spacing:.08em;text-transform:uppercase;transition:color .2s;padding:4px;}
+.pw-eye:hover{color:var(--O);}
+
+/* strength bar */
+.strength-bar{height:3px;background:var(--D3);border-radius:2px;margin-top:8px;overflow:hidden;}
+.strength-fill{height:100%;width:0;border-radius:2px;transition:width .4s var(--ease),background .4s;}
+
+/* ── ROLE PILLS ── */
+.roles{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.rpill{font-family:var(--font-m);font-size:.57rem;letter-spacing:.1em;text-transform:uppercase;padding:7px 14px;border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--G2);cursor:pointer;border-radius:40px;transition:all .22s var(--ease);display:flex;align-items:center;gap:6px;}
+.rpill:hover{border-color:rgba(255,69,0,.35);color:var(--G1);}
+.rpill.sel{background:var(--Odim);border-color:var(--O);color:var(--O);box-shadow:0 0 10px rgba(255,69,0,.15);}
+
+/* ── FORGOT ── */
+.forgot{font-family:var(--font-m);font-size:.57rem;letter-spacing:.1em;text-transform:uppercase;color:var(--G2);text-decoration:none;float:right;margin-top:-10px;margin-bottom:22px;display:block;clear:both;transition:color .2s;}
+.forgot:hover{color:var(--O);}
+
+/* ── CHECKBOX ── */
+.check-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:20px;}
+.check-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--O);flex-shrink:0;margin-top:2px;cursor:pointer;}
+.check-row label{font-size:.78rem;color:var(--G2);letter-spacing:0;text-transform:none;margin-bottom:0;cursor:pointer;}
+.check-row label a{color:var(--O);text-decoration:none;}
+.check-row label a:hover{text-decoration:underline;}
+
+/* ── MSG BOX ── */
+.msg{font-family:var(--font-m);font-size:.62rem;letter-spacing:.06em;padding:12px 16px;border-radius:4px;margin-bottom:18px;display:none;align-items:center;gap:10px;line-height:1.5;}
+.msg.show{display:flex;}
+.msg.err{background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.3);color:#fca5a5;}
+.msg.ok{background:rgba(22,163,74,.1);border:1px solid rgba(22,163,74,.3);color:#86efac;}
+.msg.info{background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.3);color:#93c5fd;}
+
+/* ── SUBMIT BUTTON ── */
+.submit{width:100%;font-family:var(--font-d);font-size:1.2rem;letter-spacing:3px;background:var(--O);color:#fff;border:none;padding:17px;cursor:pointer;border-radius:4px;position:relative;overflow:hidden;transition:all .2s var(--ease);margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:10px;}
+.submit::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.14),transparent);opacity:0;transition:opacity .2s;}
+.submit:hover::after{opacity:1;}
+.submit:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(255,69,0,.4);}
+.submit:active{transform:translateY(0);box-shadow:none;}
+.submit:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── DIVIDER ── */
+.divider{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.06);}
+.divider span{font-family:var(--font-m);font-size:.53rem;letter-spacing:.14em;color:var(--G3);text-transform:uppercase;}
+
+/* ── SOCIAL BUTTONS ── */
+.socials{display:flex;gap:10px;margin-bottom:24px;}
+.soc{flex:1;font-family:var(--font-m);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;background:var(--D3);border:1px solid rgba(255,255,255,.07);color:var(--G1);padding:13px 10px;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:9px;transition:all .22s var(--ease);}
+.soc:hover{background:var(--D4);border-color:rgba(255,255,255,.15);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3);}
+
+/* ── SWITCH ── */
+.switch{text-align:center;font-size:.8rem;color:var(--G2);}
+.switch a{color:var(--O);text-decoration:none;cursor:pointer;font-weight:500;}
+.switch a:hover{text-decoration:underline;}
+
+/* ── FEATURES STRIP ── */
+.features{display:flex;gap:0;border-top:1px solid rgba(255,255,255,.05);margin-top:28px;padding-top:22px;flex-wrap:wrap;}
+.feat{flex:1;min-width:100px;text-align:center;padding:0 8px;}
+.feat-icon{font-size:1.1rem;margin-bottom:5px;}
+.feat-label{font-family:var(--font-m);font-size:.52rem;letter-spacing:.1em;text-transform:uppercase;color:var(--G3);line-height:1.4;}
+
+/* ── FOOTER ── */
+footer{position:relative;z-index:2;text-align:center;padding:16px 20px;border-top:1px solid rgba(255,255,255,.04);}
+footer p{font-family:var(--font-m);font-size:.52rem;letter-spacing:.1em;color:var(--G3);text-transform:uppercase;}
+footer a{color:var(--G2);text-decoration:none;}
+footer a:hover{color:var(--O);}
+
+/* ── STEP INDICATOR (register) ── */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:24px;}
+.step-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--D4);background:var(--D3);display:flex;align-items:center;justify-content:center;font-family:var(--font-m);font-size:.55rem;color:var(--G2);transition:all .3s var(--ease);flex-shrink:0;}
+.step-dot.done{background:var(--O);border-color:var(--O);color:#fff;box-shadow:0 0 10px var(--Oglow);}
+.step-dot.active{border-color:var(--O);color:var(--O);}
+.step-line{flex:1;height:1px;background:var(--D4);transition:background .3s;}
+.step-line.done{background:var(--O);}
+
+/* ── AVATAR PICKER ── */
+.av-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
+.av{width:44px;height:44px;border-radius:50%;border:2px solid var(--D4);background:var(--D3);font-size:1.3rem;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s var(--ease);}
+.av:hover{border-color:rgba(255,69,0,.4);transform:scale(1.08);}
+.av.sel{border-color:var(--O);box-shadow:0 0 12px var(--Oglow);transform:scale(1.1);}
+
+/* ── 2FA PIN ── */
+.pin-row{display:flex;gap:10px;justify-content:center;margin:16px 0;}
+.pin-input{width:48px;height:56px;background:var(--D3);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:var(--W);font-family:var(--font-d);font-size:1.5rem;text-align:center;outline:none;transition:border-color .2s;padding:0;}
+.pin-input:focus{border-color:var(--O);}
+
+/* ── SUCCESS SCREEN ── */
+.success-screen{display:none;text-align:center;padding:20px 0;}
+.success-screen.show{display:block;animation:panelIn .4s var(--ease) both;}
+.success-icon{font-size:3.5rem;margin-bottom:16px;display:block;animation:pop .5s var(--ease) both;}
+@keyframes pop{from{transform:scale(0);}to{transform:scale(1);}}
+.success-title{font-family:var(--font-d);font-size:2rem;letter-spacing:2px;color:var(--GR);margin-bottom:8px;}
+.success-sub{font-size:.88rem;color:var(--G2);margin-bottom:24px;line-height:1.6;}
+.redirect-bar{height:3px;background:var(--D3);border-radius:2px;overflow:hidden;margin-bottom:16px;}
+.redirect-fill{height:100%;background:var(--O);width:0;animation:fill 2.5s linear forwards;}
+@keyframes fill{to{width:100%;}}
+.redirect-txt{font-family:var(--font-m);font-size:.6rem;letter-spacing:.1em;color:var(--G2);text-transform:uppercase;}
+</style>
+</head>
+<body>
+
+<div class="ambient">
+  <div class="amb-blob a"></div>
+  <div class="amb-blob b"></div>
+  <div class="amb-blob c"></div>
+</div>
+<div class="scan"></div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <a href="disasterguard-app.html" class="logo">
+    <span class="logo-dot"></span>
+    DISASTER<em>GUARD</em>
+  </a>
+  <a href="disasterguard-app.html" class="back-link">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15,18 9,12 15,6"/></svg>
+    Back to site
+  </a>
+</header>
+
+<main class="main">
+  <div class="card">
+
+    <div class="card-logo">DISASTER<em>GUARD</em></div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login',this)">Sign In</button>
+      <button class="tab" onclick="switchTab('register',this)">Create Account</button>
+    </div>
+
+    <!-- ════════════ LOGIN PANEL ════════════ -->
+    <div class="panel active" id="panel-login">
+      <div class="form-head">
+        <div class="form-title">WELCOME BACK</div>
+        <p class="form-sub">Sign in to access your emergency dashboard.</p>
+      </div>
+
+      <div class="msg" id="l-msg"></div>
+
+      <div class="field">
+        <label>Email Address</label>
+        <div class="input-wrap">
+          <span class="icon">✉</span>
+          <input type="email" id="l-email" placeholder="you@example.com" oninput="clearMsg('l-msg')">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <div class="input-wrap">
+            <span class="icon">🔒</span>
+            <input type="password" id="l-pass" placeholder="Enter your password" oninput="clearMsg('l-msg')">
+          </div>
+          <button class="pw-eye" onclick="togglePw('l-pass',this)" type="button">SHOW</button>
+        </div>
+      </div>
+
+      <a href="#" class="forgot">Forgot password?</a>
+
+      <div class="check-row" style="margin-bottom:22px;">
+        <input type="checkbox" id="remember" checked>
+        <label for="remember">Keep me signed in on this device</label>
+      </div>
+
+      <button class="submit" id="l-btn" onclick="doLogin()">
+        <div class="spinner" id="l-spin"></div>
+        <span id="l-btn-txt">SIGN IN</span>
+      </button>
+
+      <div class="divider"><span>or continue with</span></div>
+
+      <div class="socials">
+        <button class="soc" onclick="socialLogin('Google')">
+          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.14 0 5.95 1.08 8.17 2.86l6.08-6.08C34.46 3.19 29.53 1 24 1 14.82 1 7.02 6.48 3.5 14.22l7.08 5.5C12.3 13.72 17.68 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.64-.15-3.22-.42-4.75H24v9.01h12.67c-.55 2.9-2.2 5.36-4.67 7.02l7.19 5.58C43.27 37.53 46.5 31.45 46.5 24.5z"/><path fill="#FBBC05" d="M10.58 28.28A14.55 14.55 0 0 1 9.5 24c0-1.48.25-2.92.67-4.28L3.09 14.2A23.88 23.88 0 0 0 1 24c0 3.86.93 7.5 2.57 10.72l7.01-6.44z"/><path fill="#34A853" d="M24 47c5.52 0 10.15-1.83 13.53-4.97l-7.19-5.58C28.6 37.88 26.42 38.5 24 38.5c-6.3 0-11.66-4.2-13.42-9.88l-7.01 6.44C7.02 42.52 14.82 47 24 47z"/></svg>
+          Google
+        </button>
+        <button class="soc" onclick="socialLogin('Apple')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.39-1.32 2.76-2.54 4zm-3.1-17.2c.03 2.28-1.89 4.15-4.04 3.97-.31-2.2 1.98-4.13 4.04-3.97z"/></svg>
+          Apple
+        </button>
+        <button class="soc" onclick="socialLogin('Phone')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.91a16 16 0 0 0 6.12 6.12l.87-.87a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Phone
+        </button>
+      </div>
+
+      <p class="switch">New to DisasterGuard? <a onclick="switchTab('register',document.querySelectorAll('.tab')[1])">Create an account →</a></p>
+
+      <div class="features">
+        <div class="feat"><div class="feat-icon">🚨</div><div class="feat-label">SOS Alerts</div></div>
+        <div class="feat"><div class="feat-icon">🏥</div><div class="feat-label">Hospital Locator</div></div>
+        <div class="feat"><div class="feat-icon">🩹</div><div class="feat-label">First Aid</div></div>
+        <div class="feat"><div class="feat-icon">📡</div><div class="feat-label">Live News</div></div>
+        <div class="feat"><div class="feat-icon">💬</div><div class="feat-label">24/7 Support</div></div>
+      </div>
+    </div>
+
+    <!-- ════════════ REGISTER PANEL ════════════ -->
+    <div class="panel" id="panel-register">
+
+      <!-- Step indicator -->
+      <div class="steps" id="reg-steps">
+        <div class="step-dot active" id="sd1">1</div>
+        <div class="step-line" id="sl1"></div>
+        <div class="step-dot" id="sd2">2</div>
+        <div class="step-line" id="sl2"></div>
+        <div class="step-dot" id="sd3">3</div>
+      </div>
+
+      <div class="msg" id="r-msg"></div>
+
+      <!-- STEP 1 — Account Info -->
+      <div id="rstep-1">
+        <div class="form-head">
+          <div class="form-title">YOUR ACCOUNT</div>
+          <p class="form-sub">Step 1 of 3 — Basic information.</p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>First Name</label>
+            <div class="input-wrap"><span class="icon">👤</span><input type="text" id="r-first" placeholder="Alex"></div>
+          </div>
+          <div class="field">
+            <label>Last Name</label>
+            <div class="input-wrap"><span class="icon">👤</span><input type="text" id="r-last" placeholder="Johnson"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <div class="input-wrap"><span class="icon">✉</span><input type="email" id="r-email" placeholder="you@example.com"></div>
+        </div>
+        <div class="field">
+          <label>Phone Number</label>
+          <div class="input-wrap"><span class="icon">📱</span><input type="tel" id="r-phone" placeholder="+1 (555) 000-0000"></div>
+        </div>
+        <button class="submit" onclick="regStep(2)"><span>NEXT STEP →</span></button>
+      </div>
+
+      <!-- STEP 2 — Security + Role -->
+      <div id="rstep-2" style="display:none;">
+        <div class="form-head">
+          <div class="form-title">SECURITY & ROLE</div>
+          <p class="form-sub">Step 2 of 3 — Password and your role.</p>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <div class="input-wrap"><span class="icon">🔒</span><input type="password" id="r-pass" placeholder="Min. 8 characters" oninput="checkStrength(this.value)"></div>
+            <button class="pw-eye" onclick="togglePw('r-pass',this)" type="button">SHOW</button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+        </div>
+        <div class="field">
+          <label>Confirm Password</label>
+          <div class="input-wrap"><span class="icon">🔒</span><input type="password" id="r-pass2" placeholder="Repeat password"></div>
+        </div>
+        <div class="field">
+          <label>Your Role</label>
+          <div class="roles">
+            <button class="rpill sel" onclick="pickRole(this)">👤 Civilian</button>
+            <button class="rpill" onclick="pickRole(this)">🚒 Firefighter</button>
+            <button class="rpill" onclick="pickRole(this)">👩‍⚕️ Medical</button>
+            <button class="rpill" onclick="pickRole(this)">👮 Police</button>
+            <button class="rpill" onclick="pickRole(this)">🛟 Rescue</button>
+            <button class="rpill" onclick="pickRole(this)">🖥️ Admin</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="submit" style="background:var(--D3);color:var(--G1);flex:0 0 auto;width:52px;font-size:1rem;letter-spacing:0;box-shadow:none;" onclick="regStep(1)">←</button>
+          <button class="submit" style="flex:1;" onclick="regStep(3)"><span>NEXT STEP →</span></button>
+        </div>
+      </div>
+
+      <!-- STEP 3 — Profile Avatar -->
+      <div id="rstep-3" style="display:none;">
+        <div class="form-head">
+          <div class="form-title">YOUR PROFILE</div>
+          <p class="form-sub">Step 3 of 3 — Choose your profile avatar.</p>
+        </div>
+        <div class="field">
+          <label>Select Avatar</label>
+          <div class="av-grid">
+            <div class="av sel" onclick="pickAv(this)">👤</div>
+            <div class="av" onclick="pickAv(this)">👩</div>
+            <div class="av" onclick="pickAv(this)">👨</div>
+            <div class="av" onclick="pickAv(this)">🧒</div>
+            <div class="av" onclick="pickAv(this)">👴</div>
+            <div class="av" onclick="pickAv(this)">👩‍⚕️</div>
+            <div class="av" onclick="pickAv(this)">🧑‍🚒</div>
+            <div class="av" onclick="pickAv(this)">👮</div>
+            <div class="av" onclick="pickAv(this)">🦸</div>
+            <div class="av" onclick="pickAv(this)">🧑‍💻</div>
+          </div>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="terms" required>
+          <label for="terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I understand this platform is for emergency use.</label>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="submit" style="background:var(--D3);color:var(--G1);flex:0 0 auto;width:52px;font-size:1rem;letter-spacing:0;box-shadow:none;" onclick="regStep(2)">←</button>
+          <button class="submit" style="flex:1;" id="r-btn" onclick="doRegister()">
+            <div class="spinner" id="r-spin"></div>
+            <span id="r-btn-txt">CREATE ACCOUNT</span>
+          </button>
+        </div>
+      </div>
+
+      <p class="switch" style="margin-top:20px;">Already have an account? <a onclick="switchTab('login',document.querySelectorAll('.tab')[0])">Sign in →</a></p>
+    </div>
+
+    <!-- ════════════ SUCCESS SCREEN ════════════ -->
+    <div class="success-screen" id="success-screen">
+      <span class="success-icon">✅</span>
+      <div class="success-title">YOU'RE IN!</div>
+      <p class="success-sub" id="success-msg">Welcome back. Redirecting to your dashboard…</p>
+      <div class="redirect-bar"><div class="redirect-fill"></div></div>
+      <p class="redirect-txt">Redirecting in 2.5 seconds…</p>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <p>DisasterGuard &copy; 2025 &nbsp;·&nbsp; <a href="#">Privacy</a> &nbsp;·&nbsp; <a href="#">Terms</a> &nbsp;·&nbsp; All data encrypted with AES-256</p>
+</footer>
+
+<script>
+// ── TAB SWITCH ──
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('panel-' + id).classList.add('active');
+  document.getElementById('success-screen').classList.remove('show');
+  clearMsg('l-msg'); clearMsg('r-msg');
+}
+
+// ── PASSWORD TOGGLE ──
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'HIDE'; }
+  else { inp.type = 'password'; btn.textContent = 'SHOW'; }
+}
+
+// ── PASSWORD STRENGTH ──
+function checkStrength(val) {
+  const fill = document.getElementById('strength-fill');
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const colors = ['#EF4444','#F97316','#EAB308','#22C55E'];
+  const widths = ['25%','50%','75%','100%'];
+  fill.style.width = val.length ? widths[score-1] || '15%' : '0';
+  fill.style.background = val.length ? colors[score-1] || '#EF4444' : '';
+}
+
+// ── ROLE PICK ──
+function pickRole(el) {
+  document.querySelectorAll('.rpill').forEach(r => r.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// ── AVATAR PICK ──
+function pickAv(el) {
+  document.querySelectorAll('.av').forEach(a => a.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+// ── MSG ──
+function showMsg(id, type, text) {
+  const el = document.getElementById(id);
+  el.className = 'msg show ' + type;
+  el.innerHTML = (type==='err'?'⚠ ':'✓ ') + text;
+}
+function clearMsg(id) {
+  const el = document.getElementById(id);
+  el.className = 'msg';
+  el.innerHTML = '';
+}
+
+// ── REGISTER STEPS ──
+function regStep(n) {
+  clearMsg('r-msg');
+  // Validate step 1
+  if (n === 2) {
+    const first = document.getElementById('r-first').value.trim();
+    const last  = document.getElementById('r-last').value.trim();
+    const email = document.getElementById('r-email').value.trim();
+    if (!first || !last || !email) { showMsg('r-msg','err','Please fill in all fields.'); return; }
+    if (!email.includes('@')) { showMsg('r-msg','err','Enter a valid email address.'); return; }
+  }
+  // Validate step 2
+  if (n === 3) {
+    const pass  = document.getElementById('r-pass').value;
+    const pass2 = document.getElementById('r-pass2').value;
+    if (pass.length < 8) { showMsg('r-msg','err','Password must be at least 8 characters.'); return; }
+    if (pass !== pass2)  { showMsg('r-msg','err','Passwords do not match.'); return; }
+  }
+
+  // Show/hide steps
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById('rstep-' + i).style.display = i === n ? 'block' : 'none';
+  }
+  // Update step dots
+  for (let i = 1; i <= 3; i++) {
+    const dot  = document.getElementById('sd' + i);
+    dot.className = 'step-dot' + (i < n ? ' done' : i === n ? ' active' : '');
+    if (i < 3) {
+      document.getElementById('sl' + i).className = 'step-line' + (i < n ? ' done' : '');
+    }
+  }
+}
+
+// ── LOGIN ──
+function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  clearMsg('l-msg');
+  if (!email || !pass) { showMsg('l-msg','err','Please fill in all fields.'); return; }
+  if (!email.includes('@')) { showMsg('l-msg','err','Enter a valid email address.'); return; }
+  if (pass.length < 6) { showMsg('l-msg','err','Password must be at least 6 characters.'); return; }
+  setLoading('l-btn','l-spin','l-btn-txt', true);
+  setTimeout(() => { setLoading('l-btn','l-spin','l-btn-txt', false); showSuccess('Welcome back! Loading your dashboard…'); }, 1800);
+}
+
+// ── REGISTER ──
+function doRegister() {
+  if (!document.getElementById('terms').checked) {
+    showMsg('r-msg','err','Please accept the Terms of Service to continue.'); return;
+  }
+  setLoading('r-btn','r-spin','r-btn-txt', true);
+  const first = document.getElementById('r-first').value.trim();
+  setTimeout(() => {
+    setLoading('r-btn','r-spin','r-btn-txt', false);
+    showSuccess(`Welcome, ${first || 'User'}! Your account has been created.`);
+  }, 2000);
+}
+
+// ── SOCIAL ──
+function socialLogin(provider) {
+  showMsg('l-msg','info', `Connecting to ${provider}…`);
+  setTimeout(() => showSuccess(`Signed in with ${provider}. Loading your dashboard…`), 1400);
+}
+
+// ── LOADING STATE ──
+function setLoading(btnId, spinId, txtId, on) {
+  const btn = document.getElementById(btnId);
+  btn.disabled = on;
+  document.getElementById(spinId).style.display = on ? 'block' : 'none';
+  document.getElementById(txtId).style.opacity = on ? '0' : '1';
+}
+
+// ── SUCCESS ──
+function showSuccess(msg) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('success-msg').textContent = msg;
+  document.getElementById('success-screen').classList.add('show');
+  setTimeout(() => { window.location.href = 'disasterguard-app.html'; }, 2600);
+}
+</script>
+</body>
+</html>
